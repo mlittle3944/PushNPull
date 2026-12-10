@@ -8,6 +8,7 @@ import Home from './pages/Home'
 import Workout from './pages/Workout'
 import ExerciseBrowser from './pages/ExerciseBrowser'
 import NotFound from './pages/NotFound'
+import History from './pages/History'
 
 // All pages and their URLs. Add new pages here.
 export default function App() {
@@ -27,8 +28,9 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/workout/:day" element={<Workout />} />
             <Route path="/exercises" element={<ExerciseBrowser />} />
+            <Route path="/history" element={<History />} />
           </Route>
-
+          
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
