@@ -1,9 +1,6 @@
 # PushNPull
-Contributor: Alexa Quintero
 
 A step-by-step workout web app for beginner SDSU students at the ARC Express.
-
-Contributors: Jania Little, Sunny Suarez
 
 ## Getting started
 
@@ -27,10 +24,13 @@ Contributor: Jania Little
 Contributor: Sunny Suarez
 Contributor: Alexa Quintero
 Contributor: Yuno Dela Pena
-3. Set up the database (only once per Supabase project). In the Supabase dashboard open
-   **SQL Editor**, paste and run `supabase/migrations/20261007000000_initial_schema.sql`,
-   then `supabase/seed.sql`. Both are safe to run again.
+Contributor: Chris Jahner
+Contributor: Xavier Garcia
+Contributor: Daniel Elias
+Contributor: Aria Toryalai
 
+3. Set up the database (only once per Supabase project). In the Supabase dashboard open
+   **SQL Editor**, paste and run all the migrations in `supabase/migrations/` in timestamp order. As well as installing dependencies with `npm install`
 4. Run it:
 
    ```bash
@@ -44,7 +44,7 @@ Contributor: Yuno Dela Pena
 | Path | What's there |
 | --- | --- |
 | `src/App.jsx` | Every page and its URL |
-| `src/pages/` | Login, Onboarding, Home (my plan), Workout (step-by-step), ExerciseBrowser |
+| `src/pages/` | Login, Onboarding, Home (my plan), Workout (step-by-step), ExerciseBrowser, History |
 | `src/auth/` | Who is signed in + their profile (`useAuth()`) |
 | `src/lib/api.js` | All Supabase queries |
 | `src/lib/plan.js` | Picks a routine and adjusts sets/reps/rest for the user's goal and equipment (tested in `plan.test.js`) |
