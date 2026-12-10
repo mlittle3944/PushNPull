@@ -28,8 +28,9 @@ Contributor: Chris Jahner
 Contributor: Xavier Garcia
 Contributor: Daniel Elias
 Contributor: Aria Toryalai
+
 3. Set up the database (only once per Supabase project). In the Supabase dashboard open
-   **SQL Editor**, paste and run all the migrations in `supabase/migrations/` in timestamp order.
+   **SQL Editor**, paste and run all the migrations in `supabase/migrations/` in timestamp order. As well as installing dependencies with `npm install`
 4. Run it:
 
    ```bash
