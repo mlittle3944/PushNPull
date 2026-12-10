@@ -42,34 +42,97 @@ export function pickRoutineId({ days_per_week, experience }) {
 }
 
 /**
+ * Adjust sets/reps/rest for the user's who want to get stronger
+ * Reduce the sets per each workout by 4 for non-compound exercises that are non-timed
+ * Timed exercises stay unchanged.
+ */
+function reduceReps(reps) {
+  if (reps.includes('sec')) {
+    return reps
+  }
+
+  const numbers = reps.match(/\d+/g)
+
+  if (!numbers) {
+    return reps
+  }
+
+  const reducedNumbers = numbers.map((number) =>
+    Math.max(1, Number(number) - 4)
+  )
+
+  let index = 0
+
+  return reps.replace(/\d+/g, () => {
+    const newNumber = reducedNumbers[index]
+    index += 1
+    return newNumber
+  })
+}
+
+/**
  * Adjust sets/reps/rest for the user's goal.
- * Timed or per-side exercises ('20-40 sec', '8 each side') stay as written.
+ * Timed exercises stay unchanged.
  */
 export function prescribe(exercise, goal, experience) {
-  const base = { sets: exercise.sets, reps: exercise.reps, rest_seconds: exercise.rest_seconds}
-  if (/sec|each/.test(exercise.reps)) return base
+  const base = {
+    sets: exercise.sets,
+    reps: exercise.reps,
+    rest_seconds: exercise.rest_seconds,
+  }
+
+  if (exercise.reps.includes('sec')) return base
 
   const shorterRest =
-    experience === 'some' ? Math.max(30, exercise.rest_seconds - 15) : exercise.rest_seconds
+    experience === 'some'
+      ? Math.max(30, exercise.rest_seconds - 15)
+      : exercise.rest_seconds
 
   switch (goal) {
     case 'get_stronger':
-      return exercise.is_compound && experience === 'some'
-        ? { ...base, reps: '6-8'}
+      return experience === 'some'
+        ? {
+            ...base,
+            reps: exercise.is_compound
+              ? '6-8'
+              : reduceReps(base.reps),
+          }
         : base
+
     case 'lose_fat':
       return experience === 'some'
-        ? { ...base, reps: '12-15', rest_seconds: shorterRest }
+        ? {
+            ...base,
+            reps: base.reps.includes('each')
+              ? base.reps
+              : '12-15',
+            rest_seconds: shorterRest,
+          }
         : base
+
     case 'build_muscle':
       return experience === 'some'
         ? { ...base, sets: base.sets + 1 }
         : base
+
     case 'general_fitness':
-      return base
     default:
       return base
   }
+}
+/**
+ * Add advice for those who are more experienced.
+ */
+export function goalMessage(goal, experience) {
+  if (goal === 'get_stronger' && experience === 'some') {
+    return 'Make sure that you adjust the weight over time so that you are struggling during the last rep.'
+  }
+
+  if (goal === 'general_fitness') {
+    return 'Slow down the tempo and ensure that you have a clean form to target the correct muscle(s). Consider switching your goal in the onboarding once the workout becomes easy.'
+  }
+
+  return null
 }
 
 /**
@@ -119,7 +182,8 @@ export function buildPlan(routine, allExercises, profile) {
           ...exercise,
           ...prescribe(exercise, profile?.goal, profile?.experience),
           swappedFrom: swappedFrom?.name ?? null,
-          missingEquipment, usedDefaultEquipment
+          missingEquipment, usedDefaultEquipment,
+          goalMessage: goalMessage(profile?.goal, profile?.experience),
         }
       })
     return { dayNumber: day.day_number, label: day.label, steps }
