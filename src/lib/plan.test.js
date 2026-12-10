@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { pickRoutineId, prescribe, chooseExercise, buildPlan, formatRest } from './plan'
+import { pickRoutineId, prescribe, goalMessage, chooseExercise, buildPlan, formatRest } from './plan'
 
 const ex = (id, muscle_group, equipment, extra = {}) => ({
   id,
@@ -62,6 +62,43 @@ describe('prescribe', () => {
   it('Keeps the sets default for a user with no experience and select the goal of building muscle', () => {
     expect(prescribe(catalog[1], 'build_muscle', 'new')).toEqual({ sets: 3, reps: '8-12', rest_seconds: 90 })
   })
+  
+  it('Reduces non-compound reps by 4 for those with some experience and select the goal of getting stronger', () => {
+    const nonCompoundExercise = { ...catalog[1], is_compound: false, reps: '10-15' }
+    expect(prescribe(nonCompoundExercise, 'get_stronger', 'some')).toEqual({ sets: 3, reps: '6-11', rest_seconds: 90 })
+  })
+
+  it('Reduces per-side reps by 4 for those with some experience and select the goal of getting stronger', () => {
+    const perSideExercise = { ...catalog[1], is_compound: false, reps: '8 each side' }
+    expect(prescribe(perSideExercise, 'get_stronger', 'some')).toEqual({ sets: 3, reps: '4 each side', rest_seconds: 90 })
+  })
+
+  it('Keeps timed reps unchanged for those with some experience and select the goal of getting stronger', () => {
+    expect(prescribe(catalog[4], 'get_stronger', 'some')).toEqual({ sets: 3, reps: '20-40 sec', rest_seconds: 45 })
+  })
+
+  it('Keeps non-compound reps default for a user with no experience and select the goal of getting stronger', () => {
+    const nonCompoundExercise = { ...catalog[1], is_compound: false, reps: '10-15' }
+    expect(prescribe(nonCompoundExercise, 'get_stronger', 'new')).toEqual({ sets: 3, reps: '10-15', rest_seconds: 90 })
+  })
+})
+
+describe('goalMessage', () => {
+  it('For users who choose some experience, it shows the message with advice', () => {
+    expect(goalMessage('get_stronger', 'some')).toBe('Make sure that you adjust the weight over time so that you are struggling during the last rep.')
+  })
+
+  it('For users who choose some experience, it shows the message with advice', () => {
+    expect(goalMessage('general_fitness', 'new')).toBe('Slow down the tempo and ensure that you have a clean form to target the correct muscle(s). Consider switching your goal in the onboarding once the workout becomes easy.')
+  })
+
+  it('The goal message is not being shown to users who choose that they are new to the gym.', () => {
+    expect(goalMessage('get_stronger', 'new')).toBeNull()
+  })
+
+  it('The goal message is not being shown to those who do not have the goal to get stronger or get healthier overall.', () => {
+    expect(goalMessage('lose_fat', 'some')).toBeNull()
+  })
 })
 
 describe('chooseExercise', () => {
@@ -104,6 +141,7 @@ describe('buildPlan', () => {
     expect(plan.map((d) => d.label)).toEqual(['A', 'B'])
     // Both leg moves need equipment the user doesn't have; the second can't reuse the first swap.
     expect(plan[0].steps.map((s) => s.id)).toEqual(['bodyweight_squat', 'leg_press'])
+    expect(plan[0].steps[0].usedDefaultEquipment).toBe(true)
     expect(plan[0].steps[1].missingEquipment).toBe(true)
   })
 })
