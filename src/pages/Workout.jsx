@@ -1,19 +1,27 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { saveWorkoutSession } from '../lib/api'
 import { usePlan } from '../lib/usePlan'
 import { EQUIPMENT, formatRest, labelFor } from '../lib/plan'
 
-// Step-by-step view: only the current exercise is shown, to avoid decision overload (REQ-4).
+// Show one exercise at a time.
 export default function Workout() {
   const { day } = useParams()
-  const { profile } = useAuth()
+  const { user, profile } = useAuth()
   const { days, loading, error } = usePlan(profile)
 
   if (loading) return <p className="status">Loading workout…</p>
-  if (error) return <p className="error">Couldn't load this workout: {error.message}</p>
+  if (error) {
+    return (
+      <p className="error">
+        Couldn't load this workout: {error.message}
+      </p>
+    )
+  }
 
   const workout = days?.find((d) => String(d.dayNumber) === day)
+
   if (!workout) {
     return (
       <p className="error">
@@ -22,34 +30,106 @@ export default function Workout() {
     )
   }
 
-  // key resets the step counter when switching between workout days
-  return <WorkoutSteps key={workout.dayNumber} workout={workout} />
+  if (!user?.id) {
+    return (
+      <p className="error">
+        Please <Link to="/login">sign in</Link> before starting a workout.
+      </p>
+    )
+  }
+
+  return (
+    <WorkoutSteps
+      key={`${user.id}:${workout.dayNumber}`}
+      workout={workout}
+      profileId={user.id}
+    />
+  )
 }
 
-function WorkoutSteps({ workout }) {
+function WorkoutSteps({ workout, profileId }) {
   const [index, setIndex] = useState(0)
+  const [startedAt] = useState(() => new Date().toISOString())
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  const [completionStarted, setCompletionStarted] = useState(false)
+
+  const requestInFlight = useRef(false)
+  const completedSession = useRef(null)
+
   const total = workout.steps.length
-  const finished = index >= total
 
-  if (total === 0) return <p className="muted">This workout has no exercises yet.</p>
+  async function finishWorkout() {
+    // A ref blocks rapid clicks before React updates the disabled button.
+    if (requestInFlight.current || saved) return
 
-  if (finished) {
+    requestInFlight.current = true
+    setSaving(true)
+    setSaveError('')
+    setCompletionStarted(true)
+
+    try {
+      // Capture these values once. A retry represents the same workout.
+      if (!completedSession.current) {
+        completedSession.current = {
+          id: crypto.randomUUID(),
+          profileId,
+          startedAt,
+          endedAt: new Date().toISOString(),
+          workoutSplit: workout.label
+        }
+      }
+
+      const session = completedSession.current
+
+      await saveWorkoutSession(
+        session.profileId,
+        session.startedAt,
+        session.endedAt,
+        session.workoutSplit,
+        session.id
+      )
+
+      setSaved(true)
+    } catch {
+      setSaveError(
+        'We could not confirm that your workout was saved. Stay on this page and try again.'
+      )
+    } finally {
+      requestInFlight.current = false
+      setSaving(false)
+    }
+  }
+
+  if (total === 0) {
+    return <p className="muted">This workout has no exercises yet.</p>
+  }
+
+  if (saved) {
     return (
       <section className="card narrow center">
         <p className="eyebrow">{workout.label}</p>
         <h1>Workout done</h1>
-        <p className="muted">Nice work showing up. Consistency beats intensity.</p>
-        <Link className="button primary" to="/">
-          Back to my plan
+        <p role="status">Your workout was saved to your history.</p>
+        <p className="muted">
+          Nice work showing up. Consistency beats intensity.
+        </p>
+        <Link className="button primary" to="/history">
+          View workout history
         </Link>
+        <p>
+          <Link to="/">Back to my plan</Link>
+        </p>
       </section>
     )
   }
 
   const step = workout.steps[index]
+  const lastExercise = index === total - 1
 
   return (
-    <section className="stack">
+    <section className="stack" aria-busy={saving}>
       <div className="progress-head">
         <p className="eyebrow">
           {workout.label} · Exercise {index + 1} of {total}
@@ -80,36 +160,70 @@ function WorkoutSteps({ workout }) {
 
         <h2 className="small-heading">How to do it</h2>
         <p>{step.form_cue}</p>
+
         {step.goalMessage && (
-          <p className="notice">
-             {step.goalMessage}
-             </p>
+          <p className="notice">{step.goalMessage}</p>
         )}
-        
-        <p className="muted">Equipment: {labelFor(EQUIPMENT, step.equipment)}</p>
+
+        <p className="muted">
+          Equipment: {labelFor(EQUIPMENT, step.equipment)}
+        </p>
+
         {step.usedDefaultEquipment && (
           <p className="notice">
-            No equipment was selected, so we used bodyweight exercises as the default equipment configuration.
+            No equipment was selected, so we used bodyweight exercises
+            as the default equipment configuration.
           </p>
         )}
+
         {!step.usedDefaultEquipment && step.swappedFrom && (
           <p className="notice">
             Swapped in for {step.swappedFrom} to match the equipment you picked.
           </p>
         )}
+
         {!step.usedDefaultEquipment && step.missingEquipment && (
           <p className="notice">
-            This one uses equipment you didn't pick. Try it with help from ARC staff, or skip it.
+            This one uses equipment you didn't pick. Try it with help
+            from ARC staff, or skip it.
           </p>
         )}
       </article>
 
+      {saving && <p role="status">Saving your workout…</p>}
+
+      {saveError && (
+        <p className="error" role="alert">
+          {saveError}
+        </p>
+      )}
+
       <div className="step-buttons">
-        <button type="button" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+        <button
+          type="button"
+          disabled={index === 0 || saving || completionStarted}
+          onClick={() => setIndex((current) => current - 1)}
+        >
           Back
         </button>
-        <button type="button" className="primary" onClick={() => setIndex(index + 1)}>
-          {index === total - 1 ? 'Finish' : 'Next exercise'}
+
+        <button
+          type="button"
+          className="primary"
+          disabled={saving}
+          onClick={
+            lastExercise
+              ? finishWorkout
+              : () => setIndex((current) => Math.min(current + 1, total - 1))
+          }
+        >
+          {saving
+            ? 'Saving…'
+            : saveError
+              ? 'Retry save'
+              : lastExercise
+                ? 'Finish'
+                : 'Next exercise'}
         </button>
       </div>
     </section>
