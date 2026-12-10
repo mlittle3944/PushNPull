@@ -28,7 +28,7 @@ export default class PlanBuilder {
     return chooseExercise(exercise, this.#catalog, equipment).exercise
   }
 
-  #prescribe(exercise, goal) {
+  #prescribe(exercise, goal, experience) {
     return { ...exercise, ...prescribe(exercise, goal, experience) }
   }
 }

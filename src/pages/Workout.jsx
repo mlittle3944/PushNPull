@@ -80,16 +80,24 @@ function WorkoutSteps({ workout }) {
 
         <h2 className="small-heading">How to do it</h2>
         <p>{step.form_cue}</p>
-
-        <p className="muted">Equipment: {labelFor(EQUIPMENT, step.equipment)}</p>
-        {step.swappedFrom && (
+        {step.goalMessage && (
           <p className="notice">
-            {step.usedDefaultEquipment
-              ? "This one uses equipment you didn't pick. Try it with help from ARC staff, or skip it."
-              : `Swapped in for ${step.swappedFrom} to match the equipment you picked.`}
+             {step.goalMessage}
+             </p>
+        )}
+        
+        <p className="muted">Equipment: {labelFor(EQUIPMENT, step.equipment)}</p>
+        {step.usedDefaultEquipment && (
+          <p className="notice">
+            No equipment was selected, so we used bodyweight exercises as the default equipment configuration.
           </p>
         )}
-        {step.missingEquipment && (
+        {!step.usedDefaultEquipment && step.swappedFrom && (
+          <p className="notice">
+            Swapped in for {step.swappedFrom} to match the equipment you picked.
+          </p>
+        )}
+        {!step.usedDefaultEquipment && step.missingEquipment && (
           <p className="notice">
             This one uses equipment you didn't pick. Try it with help from ARC staff, or skip it.
           </p>
