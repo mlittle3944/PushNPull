@@ -49,13 +49,16 @@ export async function getRoutine(routineId) {
 }
 
 
-export async function saveWorkoutSession(profileId, startedAt, endedAt) {
+
+
+export async function saveWorkoutSession(profileId, startedAt, endedAt, workoutSplit) {
   const { data, error } = await supabase
       .from('workout_sessions')
       .insert({
         profile_id: profileId,
         started_at: startedAt,
-        ended_at: endedAt
+        ended_at: endedAt,
+        workout_split: workoutSplit
       })
       .select()
       .single()
@@ -64,4 +67,7 @@ export async function saveWorkoutSession(profileId, startedAt, endedAt) {
 
   return data
 }
+
+
+
 

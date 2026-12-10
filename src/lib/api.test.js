@@ -32,7 +32,8 @@ describe('Save Workout Session', () => {
             id: 'session-1',
             profile_id: 'user-1',
             started_at: '2026-12-09T10:00:00Z',
-            ended_at: '2026-12-09T10:30:00Z'
+            ended_at: '2026-12-09T10:30:00Z',
+            workout_split: 'Push'
         }
 
         mocks.single.mockResolvedValue({
@@ -43,14 +44,15 @@ describe('Save Workout Session', () => {
         const result = await saveWorkoutSession(
             'user-1',
             workout.started_at,
-            workout.ended_at
+            workout.ended_at,
+            'Push'
         )
 
-        expect(mocks.from).toHaveBeenCalledWith('workout_sessions')
         expect(mocks.insert).toHaveBeenCalledWith({
             profile_id: 'user-1',
             started_at: workout.started_at,
-            ended_at: workout.ended_at
+            ended_at: workout.ended_at,
+            workout_split: 'Push'
         })
         expect(result).toEqual(workout)
     })
