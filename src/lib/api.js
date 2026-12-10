@@ -65,7 +65,8 @@ export async function saveWorkoutSession(
   startedAt,
   endedAt,
   workoutSplit,
-  sessionId
+  sessionId,
+  onboardingSnapshot
 ) {
   const session = {
     profile_id: profileId,
@@ -77,6 +78,11 @@ export async function saveWorkoutSession(
   // The workout screen supplies one ID and keeps it for every retry.
   // Existing callers can still let the database generate an ID.
   if (sessionId) session.id = sessionId
+
+  // Save the onboarding answers used for this workout.
+  if (onboardingSnapshot) {
+    session.onboarding_snapshot = onboardingSnapshot
+  }
 
   const { data, error } = await supabase
     .from('workout_sessions')

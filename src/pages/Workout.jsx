@@ -43,11 +43,12 @@ export default function Workout() {
       key={`${user.id}:${workout.dayNumber}`}
       workout={workout}
       profileId={user.id}
+      profile={profile}
     />
   )
 }
 
-function WorkoutSteps({ workout, profileId }) {
+function WorkoutSteps({ workout, profileId, profile }) {
   const [index, setIndex] = useState(0)
   const [startedAt] = useState(() => new Date().toISOString())
   const [saving, setSaving] = useState(false)
@@ -77,7 +78,14 @@ function WorkoutSteps({ workout, profileId }) {
           profileId,
           startedAt,
           endedAt: new Date().toISOString(),
-          workoutSplit: workout.label
+          workoutSplit: workout.label,
+          onboardingSnapshot: {
+            goal: profile?.goal ?? null,
+            experience: profile?.experience ?? null,
+            days_per_week: profile?.days_per_week ?? null,
+            equipment: profile?.equipment ?? [],
+            routine_id: profile?.routine_id ?? null,
+          },
         }
       }
 
@@ -88,7 +96,8 @@ function WorkoutSteps({ workout, profileId }) {
         session.startedAt,
         session.endedAt,
         session.workoutSplit,
-        session.id
+        session.id,
+        session.onboardingSnapshot,
       )
 
       setSaved(true)

@@ -4,6 +4,6 @@ export class Workout {
     this._label = label;
     this._steps = steps;
   }
-  getStep(index){/*TODO*/ return null;}
+ getStep(index) { return this._steps[index] ?? null}
   getTotal(){/*TODO*/ return 0;}
 }

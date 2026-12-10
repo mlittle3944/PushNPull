@@ -84,20 +84,26 @@ describe('prescribe', () => {
 })
 
 describe('goalMessage', () => {
-  it('For users who choose some experience, it shows the message with advice', () => {
-    expect(goalMessage('get_stronger', 'some')).toBe('Make sure that you adjust the weight over time so that you are struggling during the last rep.')
+  it('shows advice for users who choose to get stronger', () => {
+    expect(goalMessage('get_stronger')).toBe(
+      'Make sure that you adjust the weight over time so that you are struggling during the last rep.',
+    )
   })
 
-  it('For users who choose some experience, it shows the message with advice', () => {
-    expect(goalMessage('general_fitness', 'new')).toBe('Slow down the tempo and ensure that you have a clean form to target the correct muscle(s). Consider switching your goal in the onboarding once the workout becomes easy.')
+  it('shows advice for users who choose to build muscle', () => {
+    expect(goalMessage('build_muscle')).toBe(
+      'Make sure that you adjust the weight over time so that you are struggling during the last rep.',
+    )
   })
 
-  it('The goal message is not being shown to users who choose that they are new to the gym.', () => {
-    expect(goalMessage('get_stronger', 'new')).toBeNull()
+  it('shows advice for users who choose to get healthier overall', () => {
+    expect(goalMessage('general_fitness')).toBe(
+      'Slow down the tempo and ensure that you have a clean form to target the correct muscle(s). Consider switching your goal in the onboarding once the workout becomes easy.',
+    )
   })
 
-  it('The goal message is not being shown to those who do not have the goal to get stronger or get healthier overall.', () => {
-    expect(goalMessage('lose_fat', 'some')).toBeNull()
+  it('does not show a goal message for users who choose to lose fat', () => {
+    expect(goalMessage('lose_fat')).toBeNull()
   })
 })
 
