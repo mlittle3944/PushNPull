@@ -132,3 +132,67 @@ legend { font-weight: 700; margin-bottom: 8px; }
 .exercise-list { display: grid; gap: 12px; }
 
 @media (prefers-reduced-motion: reduce) { .progress div { transition: none; } }
+
+.history-filters {
+  display: flex;
+  align-items: end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.history-filters label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.history-filters select,
+.history-filters input {
+  font: inherit;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.history-table th,
+.history-table td {
+  padding: 12px 10px;
+  text-align: left;
+}
+
+.history-table tbody tr:not(:last-child) {
+  border-bottom: 1px solid var(--border);
+}
+
+.history-table th {
+  font-weight: 700;
+}
+
+.history-table .sort-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+.history-pages {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.history-pages span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
