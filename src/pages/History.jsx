@@ -19,6 +19,8 @@ export function HistoryTable({ sessions }) {
           <tr>
             <th>Date</th>
             <th>Workout</th>
+            <th>Goal</th>
+            <th>Experience</th>
             <th>Duration</th>
           </tr>
         </thead>
@@ -28,6 +30,8 @@ export function HistoryTable({ sessions }) {
             <tr key={session.id}>
               <td>{new Date(session.ended_at).toLocaleDateString()}</td>
               <td>{session.workout_split || '—'}</td>
+              <td>{session.onboarding_snapshot?.goal || '—'}</td>
+              <td>{session.onboarding_snapshot?.experience || '—'}</td>
               <td>{formatDuration(session)}</td>
             </tr>
           ))}
@@ -135,7 +139,7 @@ export default function History() {
 
       const { data, error } = await supabase
         .from('workout_sessions')
-        .select('id, profile_id, started_at, ended_at, workout_split')
+        .select('id, profile_id, started_at, ended_at, workout_split, onboarding_snapshot')
         .eq('profile_id', user.id)
 
       if (error) {
@@ -183,13 +187,6 @@ export default function History() {
     (page - 1) * PAGE_SIZE,
     page * PAGE_SIZE,
   )
-
-  function formatDuration(session) {
-    const milliseconds =
-      new Date(session.ended_at) - new Date(session.started_at)
-
-    return `${Math.round(milliseconds / 60000)} min`
-  }
 
   function changeFilter(setter, value) {
     setter(value)

@@ -42,7 +42,7 @@ export function pickRoutineId({ days_per_week, experience }) {
 }
 
 /**
- * Adjust sets/reps/rest for the user's who want to get stronger
+ * Adjust reps for user's who want to get stronger
  * Reduce the sets per each workout by 4 for non-compound exercises that are non-timed
  * Timed exercises stay unchanged.
  */
@@ -123,8 +123,8 @@ export function prescribe(exercise, goal, experience) {
 /**
  * Add advice for those who are more experienced.
  */
-export function goalMessage(goal, experience) {
-  if (goal === 'get_stronger' && experience === 'some') {
+export function goalMessage(goal) {
+  if (goal === 'get_stronger' || goal === 'build_muscle') {
     return 'Make sure that you adjust the weight over time so that you are struggling during the last rep.'
   }
 
@@ -183,7 +183,7 @@ export function buildPlan(routine, allExercises, profile) {
           ...prescribe(exercise, profile?.goal, profile?.experience),
           swappedFrom: swappedFrom?.name ?? null,
           missingEquipment, usedDefaultEquipment,
-          goalMessage: goalMessage(profile?.goal, profile?.experience),
+          goalMessage: goalMessage(profile?.goal),
         }
       })
     return { dayNumber: day.day_number, label: day.label, steps }

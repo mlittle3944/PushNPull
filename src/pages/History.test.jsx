@@ -3,29 +3,43 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { HistoryTable, HistoryControls } from './History'
 
 describe('Workout History', () => {
-  it('Acceptance Criteron 2: render multiple completed workout sessions from the same day', () => {
-    const sessions = [
-      {
-        id: 'session-1',
-        started_at: '2026-12-09T18:00:00Z',
-        ended_at: '2026-12-09T18:30:00Z',
-        workout_split: 'Upper',
+  it('Acceptance Criteron 2: render multiple completed workout sessions from the same day with onboarding values', () => {
+  const sessions = [
+    {
+      id: 'session-1',
+      started_at: '2026-12-09T18:00:00Z',
+      ended_at: '2026-12-09T18:30:00Z',
+      workout_split: 'Upper',
+      onboarding_snapshot: {
+        goal: 'build_muscle',
+        experience: 'new',
       },
-      {
-        id: 'session-2',
-        started_at: '2026-12-09T20:00:00Z',
-        ended_at: '2026-12-09T20:45:00Z',
-        workout_split: 'Lower',
+    },
+    {
+      id: 'session-2',
+      started_at: '2026-12-09T20:00:00Z',
+      ended_at: '2026-12-09T20:45:00Z',
+      workout_split: 'Lower',
+      onboarding_snapshot: {
+        goal: 'get_stronger',
+        experience: 'some',
       },
-    ]
+    },
+  ]
 
-    const html = renderToStaticMarkup(
-      <HistoryTable sessions={sessions} />
-    )
+  const html = renderToStaticMarkup(
+    <HistoryTable sessions={sessions} />,
+  )
 
     // Both same-day workouts are rendered independently.
     expect(html).toContain('Upper')
     expect(html).toContain('Lower')
+
+    // Their saved onboarding values are displayed independently.
+    expect(html).toContain('build_muscle')
+    expect(html).toContain('get_stronger')
+    expect(html).toContain('new')
+    expect(html).toContain('some')
 
     // Their saved durations are displayed.
     expect(html).toContain('30 min')
@@ -34,6 +48,8 @@ describe('Workout History', () => {
     // Required history fields are present.
     expect(html).toContain('Date')
     expect(html).toContain('Workout')
+    expect(html).toContain('Goal')
+    expect(html).toContain('Experience')
     expect(html).toContain('Duration')
   })
 })
