@@ -47,3 +47,21 @@ export async function getRoutine(routineId) {
   if (error) throw error
   return data
 }
+
+
+export async function saveWorkoutSession(profileId, startedAt, endedAt) {
+  const { data, error } = await supabase
+      .from('workout_sessions')
+      .insert({
+        profile_id: profileId,
+        started_at: startedAt,
+        ended_at: endedAt
+      })
+      .select()
+      .single()
+
+  if (error) throw error
+
+  return data
+}
+
