@@ -17,7 +17,7 @@ My changes included:
 - Reduced sets for non compound exercises for those who are experienced
 - Ensured that workouts that with a reduction in rest time would make the workout's easier would maintain a consistent rest time
 
-**Pull Request:** [PR #](https://github.com/mlittle3944/PushNPull/pull)
+**Pull Request:** [PR #118](https://github.com/mlittle3944/PushNPull/pull/118)
 
 My changes included:
 
