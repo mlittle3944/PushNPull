@@ -17,6 +17,7 @@ export default function Layout() {
               My plan
             </NavLink>
             <NavLink to="/exercises">Exercises</NavLink>
+            <NavLink to="/history">History</NavLink>
           </nav>
         )}
         {user && (
