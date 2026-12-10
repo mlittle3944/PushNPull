@@ -28,9 +28,8 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/workout/:day" element={<Workout />} />
             <Route path="/exercises" element={<ExerciseBrowser />} />
+            <Route path="/history" element={<History />} />
           </Route>
-          
-          <Route path="/history" element={<History />} />
           
           <Route path="*" element={<NotFound />} />
         </Route>
